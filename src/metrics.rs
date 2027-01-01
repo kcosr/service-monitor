@@ -34,9 +34,12 @@ impl Cpu {
 
     fn usage(self, previous: Self) -> Option<f64> {
         let elapsed = self.total.checked_sub(previous.total)?;
+        if elapsed == 0 {
+            return None;
+        }
         let idle = self.idle.checked_sub(previous.idle)?;
         let busy = elapsed.checked_sub(idle)?;
-        (elapsed > 0).then(|| 100.0 * busy as f64 / elapsed as f64)
+        Some(100.0 * busy as f64 / elapsed as f64)
     }
 }
 
