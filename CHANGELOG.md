@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-The first source release is planned as **0.1.0**.
+## [0.1.0] - 2027-01-01
 
 ### Added
 
