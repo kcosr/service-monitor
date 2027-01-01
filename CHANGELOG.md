@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Dashboard, CLI and agent token files now accept 6–512 characters.
+  The previous minimum was 32.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added
