@@ -41,7 +41,8 @@ export function matching(rows: Row[], filters: Filters): Row[] {
     if (filters.host && host.id !== filters.host) return false;
     if (filters.group && check.group !== filters.group) return false;
     if (!words.length) return true;
-    const text = [host.id, host.label, check.id, check.name, check.kind, check.kind.replaceAll("_", " "), check.group, check.message]
+    const text = [host.id, host.label, check.id, check.name, check.kind, check.kind.replaceAll("_", " "), check.group, check.message,
+      check.git?.branch, check.git?.head, check.git?.upstream, check.git?.changed ? "dirty" : ""]
       .join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
   });

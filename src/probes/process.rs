@@ -31,14 +31,20 @@ impl Drop for KillGroup {
     }
 }
 
-async fn execute(mut command: Command, capture: bool) -> io::Result<(ExitStatus, Vec<u8>)> {
-    let mut child = command
+pub(super) fn local_command(program: &Path) -> Command {
+    let mut command = Command::new(program);
+    command
         .env_clear()
         .env("LC_ALL", "C")
         .env("PATH", "/usr/bin:/bin")
-        .current_dir("/")
+        .current_dir("/");
+    command
+}
+
+pub(super) async fn execute(mut command: Command, limit: u64) -> io::Result<(ExitStatus, Vec<u8>)> {
+    let mut child = command
         .stdin(Stdio::null())
-        .stdout(if capture {
+        .stdout(if limit > 0 {
             Stdio::piped()
         } else {
             Stdio::null()
@@ -52,10 +58,7 @@ async fn execute(mut command: Command, capture: bool) -> io::Result<(ExitStatus,
     if let Some(mut pipe) = child.stdout.take() {
         // Read to EOF before reaping the leader, so the group ID cannot be reused
         // during cancellation. Drain excess bytes without growing the buffer.
-        (&mut pipe)
-            .take(CAPTURE_LIMIT)
-            .read_to_end(&mut output)
-            .await?;
+        (&mut pipe).take(limit).read_to_end(&mut output).await?;
         tokio::io::copy(&mut pipe, &mut tokio::io::sink()).await?;
     }
     let status = child.wait().await?;
@@ -63,7 +66,7 @@ async fn execute(mut command: Command, capture: bool) -> io::Result<(ExitStatus,
     Ok((status, output))
 }
 
-fn first_line(bytes: &[u8]) -> String {
+pub(super) fn first_line(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes)
         .lines()
         .next()
@@ -78,9 +81,10 @@ fn first_line(bytes: &[u8]) -> String {
 }
 
 pub(super) async fn command(program: &Path, args: &[String], show_output: bool) -> Outcome {
-    let mut command = Command::new(program);
+    let mut command = local_command(program);
     command.args(args);
-    let Ok((exit, bytes)) = execute(command, show_output).await else {
+    let Ok((exit, bytes)) = execute(command, if show_output { CAPTURE_LIMIT } else { 0 }).await
+    else {
         return Outcome::new(Status::Unknown, "Unable to run command");
     };
     let Some(code) = exit.code() else {
@@ -127,13 +131,13 @@ pub(super) fn validate_unit(unit: &str, mode: UnitMode) -> Result<()> {
 }
 
 pub(super) async fn systemd(unit: &str, mode: UnitMode, require_enabled: bool) -> Outcome {
-    let mut command = Command::new("/usr/bin/systemctl");
+    let mut command = local_command(Path::new("/usr/bin/systemctl"));
     command.args([
         "--system", "--no-pager", "--no-ask-password", "show",
         "--property=LoadState,ActiveState,SubState,UnitFileState,Result,ActiveEnterTimestampMonotonic,ExecMainStartTimestampMonotonic,ExecMainExitTimestampMonotonic",
         "--", unit,
     ]);
-    match execute(command, true).await {
+    match execute(command, CAPTURE_LIMIT).await {
         Ok((exit, bytes))
             if exit.success()
                 || bytes

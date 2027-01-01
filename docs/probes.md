@@ -182,6 +182,69 @@ The Unix probe checks socket file type by default. A stale socket can pass
 that check. Set `connect = true` to open and close a Unix stream connection
 without sending bytes. Only use it for services that accept empty connections.
 
+## Git checkouts
+
+Monitor one trusted working tree per check. Point `path` at the root that
+contains the `.git` directory or file. Run the check as the checkout owner
+with read access to the tree and its Git metadata. For a checkout under
+`/home`, see the [systemd mount example](operations.md#monitor-a-checkout-under-a-home-directory).
+
+```toml
+[[checks]]
+id = "project"
+name = "Project"
+group = "Repositories"
+type = "git"
+path = "/srv/code/project"
+interval = "1h"
+timeout = "10s"
+retries = 0
+warn_idle = "7d"
+scan_clean = true
+```
+
+To try this on its own, save the example as `project.toml`, adjust `path`
+and run `svcmon -c project.toml check --local project`.
+
+The [dashboard row](dashboard.md#inspect-a-git-checkout) shows the branch,
+working tree status and counts relative to the **locally cached upstream**.
+A fetch by the operator can change those counts.
+Recheck reads local state only. Missing tracking data means the comparison is
+unavailable. Local commits, a detached HEAD and ordinary edits are informational.
+Expand the row for the short commit, staged, unstaged, untracked and conflicted
+counts. One path can appear in multiple categories but counts once in the total.
+
+- Conflicts warn immediately. `warn_idle` adds a warning when uncommitted work
+  sits idle for the configured duration. Use whole seconds or larger units.
+  Omit it to disable idle warnings. A clean tree clears the timer.
+- **Latest file edit** is the newest modification time among changed files
+  that still exist. With `scan_clean = true`, a clean checkout also reports
+  the newest tracked file time. The extra scan is off by default. File times
+  can change on checkout or restore and do not identify a commit or author.
+- File times can establish age on the first check. When a change has no
+  usable timestamp, such as a deletion, the probe times it from observation.
+  A newly observed edit resets the timer even if the file count stays fixed.
+  This fallback lives in memory and resets on restart. Moving HEAD, changing
+  branch names or updating the cached upstream leaves the timer running
+  when the pending work is unchanged. Each check evaluates the warning.
+
+The probe uses `/usr/bin/git` with porcelain v2 and optional locks disabled.
+It skips submodules and disables fetching, credential prompts, hooks and
+the filesystem monitor. It ignores system and global Git configuration,
+including ownership exceptions. Repository ignore rules apply. Files hidden
+only by a personal global ignore file can appear as untracked.
+
+**Git LFS and other external filters are unsupported.** The check returns
+**Unknown** if the repository configures a clean or process driver, or if
+a tracked file has an active `filter` attribute. This avoids reporting clean
+files as edited when the driver is installed only in global configuration.
+
+Use trusted local filesystems and trusted repository configuration.
+The probe bounds Git output at 2 MiB per invocation and file lists at
+10,000 entries. Exceeding a bound returns **Unknown**. Keep `scan_clean`
+off for large trees. Only summary metadata reaches the API. Filenames,
+diffs, repository paths, commit messages and remote URLs stay local.
+
 ## Fixed commands
 
 ```toml

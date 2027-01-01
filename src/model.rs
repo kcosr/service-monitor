@@ -27,6 +27,7 @@ pub struct Outcome {
     pub status: Status,
     pub message: String,
     pub metrics: BTreeMap<String, f64>,
+    pub git: Option<Box<GitSnapshot>>,
 }
 
 impl Outcome {
@@ -35,8 +36,27 @@ impl Outcome {
             status,
             message: message.into(),
             metrics: BTreeMap::new(),
+            git: None,
         }
     }
+}
+
+/// Local checkout metadata only. Paths and file contents stay on the host.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GitSnapshot {
+    pub branch: Option<String>,
+    pub head: Option<String>,
+    pub upstream: Option<String>,
+    pub ahead: Option<u64>,
+    pub behind: Option<u64>,
+    pub changed: usize,
+    pub staged: usize,
+    pub unstaged: usize,
+    pub untracked: usize,
+    pub conflicts: usize,
+    pub last_edit: Option<DateTime<Utc>>,
+    pub idle_seconds: Option<u64>,
+    pub warn_idle_seconds: Option<u64>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -67,6 +87,8 @@ pub struct CheckSnapshot {
     pub interval_ms: u64,
     pub timeout_ms: u64,
     pub metrics: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git: Option<Box<GitSnapshot>>,
     pub history: Vec<Sample>,
 }
 

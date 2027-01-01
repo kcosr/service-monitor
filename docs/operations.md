@@ -293,6 +293,28 @@ For a wildcard listener or a TLS certificate that identifies a DNS name,
 use the [explicit URL, token and CA options](api.md#choose-an-instance).
 Use the corresponding unit, port and token when verifying an agent.
 
+### Monitor a checkout under a home directory
+
+For a [Git checkout](probes.md#git-checkouts) in a home directory, keep
+other home files hidden. On a systemd host supporting these directives,
+the following override exposes only the selected checkout through a
+read-only bind mount. Set `User=` to its existing owner. If the checkout
+is missing at startup the leading `-` allows the dashboard to start.
+After restoring the missing path, restart the unit to establish the mount.
+For a linked worktree, also expose its Git metadata and common repository
+directory at the paths referenced by the worktree.
+
+```ini
+[Service]
+ProtectHome=tmpfs
+BindReadOnlyPaths=-/home/operator/code/project
+```
+
+This hides the actual `/home` filesystem from disk checks. To preserve
+those checks, use `ProtectHome=read-only` and mask the individual home
+with `TemporaryFileSystem=/home/operator:ro` instead of masking all homes.
+Check the effective mounts and permissions as the service account.
+
 ## Upgrade and roll back
 
 For changes, preserve the previous binary, configuration and matching

@@ -1,4 +1,5 @@
 //! Validate an administrator's fixed probe configuration once, then run it repeatedly.
+mod git;
 mod local;
 mod network;
 mod process;
@@ -52,6 +53,13 @@ pub enum ProbeConfig {
         #[serde(with = "humantime_serde")]
         critical_age: Duration,
     },
+    Git {
+        path: PathBuf,
+        #[serde(default, with = "humantime_serde")]
+        warn_idle: Option<Duration>,
+        #[serde(default)]
+        scan_clean: bool,
+    },
     Systemd {
         unit: String,
         #[serde(default)]
@@ -100,6 +108,7 @@ enum Action {
     Unix(local::PathReader, bool),
     Disk(local::PathReader, f64, f64),
     FileAge(local::PathReader, Duration, Duration),
+    Git(git::Repository),
     Systemd(String, process::UnitMode, bool),
     Command(PathBuf, Vec<String>, bool),
 }
@@ -192,6 +201,22 @@ impl ProbeConfig {
                     Action::FileAge(path.into(), *warn_age, *critical_age),
                 )
             }
+            Self::Git {
+                path,
+                warn_idle,
+                scan_clean,
+            } => {
+                ensure!(
+                    warn_idle.is_none_or(|d| d.as_secs() > 0 && d.subsec_nanos() == 0),
+                    "warn_idle must be a positive whole number of seconds"
+                );
+                let path = resolve_path(base, path)?;
+                (
+                    "git",
+                    path.display().to_string(),
+                    Action::Git(git::Repository::new(path, *warn_idle, *scan_clean)),
+                )
+            }
             Self::Systemd {
                 unit,
                 mode,
@@ -258,6 +283,7 @@ impl Probe {
             Action::Unix(path, connect) => local::unix(path, *connect).await,
             Action::Disk(path, warn, critical) => local::disk(path, *warn, *critical).await,
             Action::FileAge(path, warn, critical) => local::file_age(path, *warn, *critical).await,
+            Action::Git(repo) => repo.run().await,
             Action::Command(program, args, show_output) => {
                 process::command(program, args, *show_output).await
             }

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { GitDetails, GitResult } from "./Git";
 import { Icon } from "./Icons";
 import { HostText } from "./Hosts";
 import type { Check, Sample, Selection } from "./model";
@@ -47,9 +48,10 @@ function History({ samples }: { samples: Sample[] }) {
 
 export function CheckDetails({ check, offline }: { check: Check; offline: boolean }) {
   const measurements = Object.entries(check.metrics);
-  return (
+  const git = !offline && !check.stale && check.checked_at && check.git;
+  const details = (
     <div className="details">
-      <p className="full-result">{check.message || "No result yet."}</p>
+      {!git && <p className="full-result">{check.message || "No result yet."}</p>}
       <section>
         <h4>Last result</h4>
         <dl>
@@ -83,6 +85,15 @@ export function CheckDetails({ check, offline }: { check: Check; offline: boolea
       )}
     </div>
   );
+  return git ? (
+    <>
+      <GitDetails git={git} />
+      <details className="git-history">
+        <summary>Schedule and recent results</summary>
+        {details}
+      </details>
+    </>
+  ) : details;
 }
 
 interface CheckProps {
@@ -103,6 +114,7 @@ export function CheckRow({ row, now, disabled, pending, offline, recheck }: Chec
     : check.phase === "idle" && pending ? "queued" : check.phase;
   const result = offline ? "Disconnected" : !host.reachable ? "Host unreachable"
     : check.stale ? "Stale result" : check.message || "Awaiting first result";
+  const git = !offline && host.reachable && !check.stale && check.checked_at && check.git;
   return (
     <li className={expanded ? "expanded" : undefined}>
       <div className="row">
@@ -117,7 +129,7 @@ export function CheckRow({ row, now, disabled, pending, offline, recheck }: Chec
             <span className={"pill " + status}><Icon name={status} size={15} />{statuses[status]}</span>
             <span className="host-name"><HostText name={host.label} /></span>
           </span>
-          <span className="result" title={result}>{result}</span>
+          {git ? <GitResult git={git} title={result} now={now} /> : <span className="result" title={result}>{result}</span>}
           <span className="latency mono">
             <Sparkline history={check.history} />
             <span><span className="sr-only">Latency </span>{latency(check.duration_ms)}</span>
@@ -134,7 +146,7 @@ export function CheckRow({ row, now, disabled, pending, offline, recheck }: Chec
         </button>
       </div>
       <div id={detailId} hidden={!expanded}>
-        {expanded && <CheckDetails check={check} offline={offline} />}
+        {expanded && <CheckDetails check={check} offline={offline || !host.reachable} />}
       </div>
     </li>
   );

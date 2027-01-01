@@ -229,6 +229,7 @@ fn complete(batch: &Batch, data: &mut Dashboard) -> Result<bool> {
             check.status = Status::Unknown;
             check.message = "Still waiting for requested result".into();
             check.metrics.clear();
+            check.git = None;
         }
     }
     Ok(done)

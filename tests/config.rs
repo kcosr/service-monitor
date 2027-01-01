@@ -69,6 +69,7 @@ fn strict_toml_including_each_flattened_probe() {
         "type='disk'\npath='/'",
         "type='unix'\npath='control.sock'",
         "type='file_age'\npath='stamp'\nwarn_age='1s'\ncritical_age='2s'",
+        "type='git'\npath='.'",
         "type='systemd'\nunit='example.timer'",
         "type='command'\nprogram='/bin/true'",
     ] {

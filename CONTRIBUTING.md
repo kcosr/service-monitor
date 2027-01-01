@@ -24,7 +24,8 @@ limitations. Discuss larger changes in an issue first.
 ## Run the checks
 
 Start with the [Linux build tools](README.md#quick-start), plus GNU Make,
-Rustfmt, Clippy and the OpenSSL CLI. Run commands from the repository root.
+Rustfmt, Clippy, the OpenSSL CLI for temporary certificates and `/usr/bin/git`
+for disposable checkouts. Run commands from the repository root.
 Leave `CARGO_TARGET_DIR` unset so the scripts find `target/`. Cargo builds
 the dashboard in its own output directory. The web tests use a separate
 `web/node_modules` installed by `make web-deps`.
@@ -51,11 +52,12 @@ make screenshots
 
 - `make browser` uses the debug executable with separate temporary dashboard
   and agent processes. It exercises sign-in, rechecks, a lost agent,
-  responsive layouts and HTTPS sessions. Its diagnostic screenshots in
-  `web/test-results/` may show **local resource readings**. Keep them private.
+  Git checkout warnings, responsive layouts and HTTPS sessions. Diagnostic
+  screenshots in `web/test-results/` may show **local resource readings**.
+  Keep them private.
 - `make screenshots` builds the production web assets and supplies fixed
-  example responses in Chromium. It replaces the desktop, detail and mobile
-  images in `docs/`. Check the results at README width before committing.
+  example responses in Chromium. It replaces the desktop and mobile overviews
+  and the HTTP and Git detail images in `docs/`. Review them at README width.
   The native Android connection screen is a separate device capture.
 
 ### PostgreSQL example

@@ -50,8 +50,17 @@ const web = host("web-01", 18.4, 0.74, 41.2, [["/", 80, 32.8], ["/var", 160, 58.
     [34, 40, 37, 49, 34, 41, 48, 44, 52, 34, 56, 72, 49, 58, 97, 152, 121], { http_status: 503 }),
   check("proxy", "Reverse proxy", "systemd", "Web", "ok", "active (running)", 14,
     [7, 10, 5, 6, 7, 5, 8, 6, 9, 6, 5, 7, 11, 9, 7, 8], { uptime_seconds: 68400 }),
-  check("search", "Search endpoint", "http", "Web", "ok", "HTTP 200, JSON checks passed", 25,
-    [26, 42, 30, 41, 49, 35, 38, 31, 46, 61, 38, 27, 28, 34, 45, 29], { http_status: 200 }),
+  {
+    ...check("site", "Site checkout", "git", "Repositories", "ok",
+      "main (c02f9ad) · 3 changed, 1 staged, 1 unstaged, 1 untracked · idle 3days · " +
+      "last edit 2026-12-07 14:31:53 UTC · 2 ahead, 1 behind (cached)", 25,
+      [26, 42, 30, 41, 49, 35, 38, 31, 46, 61, 38, 27, 28, 34, 45, 29], {}),
+    git: {
+      branch: "main", head: "c02f9ad", upstream: "origin/main", ahead: 2, behind: 1,
+      changed: 3, staged: 1, unstaged: 1, untracked: 1, conflicts: 0,
+      last_edit: ago(3 * 86400 + 25), idle_seconds: 3 * 86400, warn_idle_seconds: 7 * 86400,
+    },
+  },
 ]);
 const db = host("db-01", 26.1, 1.21, 63.5, [["/", 80, 44.2], ["/data", 1024, 72.6]], [
   check("cert", "Database certificate", "tls", "Database", "warning", "TLS certificate expires in 12.4 days", 32,
@@ -96,6 +105,11 @@ try {
       await page.mouse.move(0, 0);
       await page.getByText("HTTP status", { exact: true }).waitFor();
       await page.locator("li.expanded").screenshot({ path: "../docs/check-details.png" });
+      await api.click();
+      await page.getByText("Site checkout", { exact: true }).click();
+      await page.mouse.move(0, 0);
+      await page.getByText(/Warning in 4d/).waitFor();
+      await page.locator("li.expanded").screenshot({ path: "../docs/git-check.png" });
     }
     await page.close();
   }

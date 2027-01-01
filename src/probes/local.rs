@@ -9,7 +9,7 @@ use tokio::{net::UnixStream, sync::Mutex};
 /// stalled mount. Hold the lock on the blocking thread until the call returns.
 #[derive(Debug)]
 pub(super) struct PathReader {
-    path: PathBuf,
+    pub(super) path: PathBuf,
     busy: Arc<Mutex<()>>,
 }
 
@@ -23,7 +23,7 @@ impl From<PathBuf> for PathReader {
 }
 
 impl PathReader {
-    async fn inspect<T: Send + 'static>(
+    pub(super) async fn inspect<T: Send + 'static>(
         &self,
         read: impl FnOnce(&Path) -> std::io::Result<T> + Send + 'static,
     ) -> Result<T, Outcome> {

@@ -8,6 +8,22 @@ export interface Sample {
   duration_ms: number;
 }
 
+export interface GitSnapshot {
+  branch: string | null;
+  head: string | null;
+  upstream: string | null;
+  ahead: number | null;
+  behind: number | null;
+  changed: number;
+  staged: number;
+  unstaged: number;
+  untracked: number;
+  conflicts: number;
+  last_edit: string | null;
+  idle_seconds: number | null;
+  warn_idle_seconds: number | null;
+}
+
 export interface Check {
   id: string;
   name: string;
@@ -28,6 +44,7 @@ export interface Check {
   interval_ms: number;
   timeout_ms: number;
   metrics: Record<string, number>;
+  git?: GitSnapshot;
   history: Sample[];
 }
 

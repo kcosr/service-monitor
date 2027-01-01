@@ -38,6 +38,8 @@ fn strict_flattened_config_and_thresholds() {
     for bad in [
         "type='tcp'\nhost='host'\nport=0",
         "type='disk'\npath='/'\nwarn_percent=2\ncritical_percent=10",
+        "type='git'\npath='.'\nwarn_idle='0s'",
+        "type='git'\npath='.'\nwarn_idle='500ms'",
         "type='file_age'\npath='x'\nwarn_age='10m'\ncritical_age='2m'",
         "type='systemd'\nunit='*.service'",
         "type='systemd'\nunit='test.timer'\nmode='oneshot'",

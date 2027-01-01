@@ -20,6 +20,9 @@ to see when it last passed and how long each request took.*
   TLS certificate expiry, systemd services and timers, and Unix sockets.
 - **Storage and jobs** — free disk space, file age and fixed commands such
   as a [read-only PostgreSQL query](docs/probes.md#postgresql).
+- **[Git checkouts](docs/probes.md#git-checkouts)** — changed files, conflicts,
+  idle work and commits ahead of or behind the locally cached upstream.
+  The check runs `/usr/bin/git` without fetching.
 - **Host resources** — CPU, load, memory, uptime and filesystem usage.
 
 The dashboard is built into the executable. It needs no database or Node.js

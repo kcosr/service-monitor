@@ -30,6 +30,20 @@ Rechecks share the [scheduler](scheduling.md#queue-and-retries) with automatic
 runs. Requesting an in-progress check joins that run. A completed request
 means the monitor received results, which can still include failures.
 
+## Inspect a Git checkout
+
+Search for `dirty origin/main` and expand **Site checkout**. The example
+shows three changed files. The last edit was three days ago, so the check
+stays healthy for another four days under a [seven-day idle limit](probes.md#git-checkouts).
+Conflicts trigger a warning right away.
+
+![Site checkout with three changed files and four days until an idle warning. The main branch is two commits ahead and one behind origin/main.](git-check.png)
+
+The arrows compare the current branch with the upstream ref stored on
+the monitored host. **Recheck** reads those local refs without fetching.
+After a fetch on that host, recheck to refresh the comparison. Open
+**Schedule and recent results** for timestamps and past runs.
+
 ## Narrow the list
 
 Combine a status with a host, a group or search terms. Every word must match

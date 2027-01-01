@@ -152,6 +152,7 @@ impl Remote {
                     check.stale = true;
                     check.message = "Agent unavailable".into();
                     check.metrics.clear();
+                    check.git = None;
                     check.next_in_ms = None;
                     check.status_since = None;
                 }

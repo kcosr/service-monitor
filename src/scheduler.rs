@@ -166,6 +166,7 @@ impl Slot {
             interval_ms: millis(job.interval),
             timeout_ms: millis(job.timeout),
             metrics: Default::default(),
+            git: None,
             history: Vec::new(),
         };
         Self {
@@ -280,6 +281,7 @@ impl Slot {
         current.status = outcome.status;
         current.message = outcome.message;
         current.metrics = outcome.metrics;
+        current.git = outcome.git;
         current.duration_ms = Some(millis(duration));
         if !limits.retention.is_zero() && limits.max_samples > 0 {
             self.expire(now, limits);

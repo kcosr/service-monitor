@@ -70,6 +70,32 @@ test("severity ordering is stable and filters combine host, group, status and qu
   assert.deepEqual(matching(rows, { ...filters, group: "Other" }), []);
 });
 
+test("Git shows cached tracking, counts, warning progress and UTC mtime without trusting branch markup", () => {
+  const git = {
+    branch: "feature/<demo>", head: "123abcd", upstream: "origin/main", ahead: 2, behind: 3,
+    changed: 4, staged: 1, unstaged: 2, untracked: 1, conflicts: 0, last_edit: earlier,
+    idle_seconds: 86400, warn_idle_seconds: 604800,
+  };
+  const check = probe({ kind: "git", git, group: "Repositories", message: "Git status" });
+  const rows = checksFor(dashboard(host("west", [check])), false);
+  assert.equal(matching(rows, { ...noFilters, search: "dirty ORIGIN/main 123abcd" }).length, 1);
+  const render = (update: Partial<Check> = {}) => renderToStaticMarkup(
+    <CheckDetails check={{ ...check, ...update }} offline={false} />,
+  );
+  const details = render();
+  for (const text of ["feature/&lt;demo&gt;", "2 ahead", "3 behind", "4 changed files", "Idle for 1d",
+    "2026-06-19 14:02:00 UTC", "Warning in 6d", "Upstream · cached"]) {
+    assert.ok(details.includes(text), text);
+  }
+  assert.doesNotMatch(render({ stale: true }), /Upstream/);
+  assert.match(render({ git: { ...git, idle_seconds: 604800 } }), /Idle limit reached/);
+  assert.match(render({ git: { ...git, warn_idle_seconds: null } }), /Idle warnings are off/);
+  const clean = render({ git: { ...git, changed: 0, idle_seconds: null, upstream: null, ahead: null, behind: null } });
+  assert.match(clean, /No pending edits/);
+  assert.match(clean, /No upstream configured/);
+  assert.doesNotMatch(clean, /<progress|0 ahead/);
+});
+
 test("tickets match host, check and instance before comparing the run counter", () => {
   const data = dashboard(host("a"), host("b"), host("c"), { ...host("d"), reachable: false });
   const batch: Batch = {

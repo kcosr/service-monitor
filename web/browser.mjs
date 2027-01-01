@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -180,11 +180,74 @@ program = "/usr/bin/false"
   assert.deepEqual(errors, []);
   await page.close();
   await mobileSessions(browser);
-  console.log("Browser, remote agent, mobile sessions and anonymous mode passed.");
+  await repository(browser);
+  console.log("Browser, remote agent, mobile sessions, anonymous mode and Git passed.");
 } finally {
   await browser?.close();
   await Promise.all(children.map(stop));
   await rm(dir, { recursive: true, force: true });
+}
+
+async function repository(browser) {
+  const root = join(dir, "checkout");
+  await mkdir(root);
+  const git = (...args) => execFileSync("/usr/bin/git", [
+    "-c", "user.name=Test", "-c", "user.email=test@example.org", ...args,
+  ], {cwd: root, env: {PATH: "/usr/bin:/bin", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null"}});
+  git("init", "-q", "-b", "feature/a-long-branch-name-for-small-displays");
+  const file = join(root, "private-file");
+  await writeFile(file, "first");
+  git("add", ".");
+  git("commit", "-qm", "private-subject");
+  git("remote", "add", "origin", "https://example.invalid/project");
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  git("branch", "--set-upstream-to=origin/main");
+  git("commit", "-qm", "local", "--allow-empty");
+  await writeFile(file, "second");
+  const old = new Date(Date.now() - 8 * 86400_000);
+  await utimes(file, old, old);
+  const server = await start("code", "serve", `
+[[checks]]
+id = "project"
+name = "Project"
+group = "Repositories"
+type = "git"
+path = "checkout"
+warn_idle = "7d"
+scan_clean = true
+`, { anonymous: true });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.setDefaultTimeout(12000);
+  await page.goto(server.url);
+  const row = page.getByRole("listitem");
+  await row.locator(".pill.warning").waitFor();
+  await page.getByRole("searchbox").fill("origin/main dirty");
+  await row.getByText("Project").click();
+  await row.getByText(/Idle limit reached/).waitFor();
+  assert.match(await row.innerText(), /1 ahead/);
+  assert.doesNotMatch(await row.innerText(), /private-file|private-subject|example.invalid/);
+  assert.equal(await row.getByRole("progressbar").getAttribute("max"), "604800");
+  for (const width of [1366, 940, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await row.screenshot({path: "test-results/git-" + width + ".png"});
+  }
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await writeFile(file, "third");
+  await page.getByRole("button", { name: "Recheck Project on code" }).click();
+  await row.locator(".pill.ok").waitFor();
+  await row.getByText(/Warning in/).waitFor();
+  git("restore", "private-file");
+  await page.getByRole("button", { name: "Check all" }).click();
+  await row.getByText("No pending edits").waitFor();
+  assert.equal(await row.getByRole("progressbar").count(), 0);
+  await row.getByText(/Latest file edit/).waitFor();
+  await row.getByText("Schedule and recent results").click();
+  await row.getByText("Recent results", { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  await page.close();
 }
 
 async function mobileSessions(browser) {

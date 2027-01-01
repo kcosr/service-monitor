@@ -201,6 +201,15 @@ delay are in milliseconds, with resource units indicated by field names.
 See [the wire types](../src/model.rs) and [scheduling](scheduling.md) for
 the fields and their lifetimes.
 
+A successful [Git probe](probes.md#git-checkouts) adds a `git` object to
+the current check. `branch` is null for detached HEAD. `head` holds a short
+object ID or null before the first commit. `upstream` is the local tracking
+name. Treat null `ahead` or `behind` as unavailable. `changed` counts
+distinct paths. `staged`, `unstaged`, `untracked` and `conflicts` break
+down the changes. `last_edit` is an optional UTC file timestamp.
+`idle_seconds` is sampled on dirty trees and `warn_idle_seconds` is null
+when idle warnings are disabled. History samples omit Git metadata.
+
 Responses support gzip for clients that request it. A status read never
 launches a probe. Concurrent readers can share an agent
 snapshot for up to 750 ms. Recheck submission invalidates that cache. The

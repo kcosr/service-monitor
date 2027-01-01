@@ -10,6 +10,8 @@ The first source release is planned as **0.1.0**.
   running with the same `svcmon` executable. Connect up to eight agents.
 - Check HTTP and JSON responses, TCP ports, TLS expiry, systemd services
   and timers, Unix sockets, disk space, file age and fixed commands.
+- Inspect local Git checkouts without fetching. See pending changes and
+  cached upstream counts, and get warnings for conflicts or idle edits.
 - Inspect host resources and recent results in a browser. Recheck individual
   services or entire hosts from the dashboard, CLI or HTTP API.
 - Stagger scheduled checks, limit concurrent work by host and target, and
