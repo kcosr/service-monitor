@@ -50,11 +50,11 @@ pub fn read_token(path: &Path) -> Result<String> {
         .context("expected an ASCII bearer token")?
         .trim_end_matches(['\r', '\n']);
     ensure!(
-        (32..=512).contains(&token.len())
+        (6..=512).contains(&token.len())
             && token
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"-._~+/=".contains(&b)),
-        "token must contain 32 to 512 bearer token characters"
+        "token must contain 6 to 512 bearer token characters"
     );
     Ok(token.to_owned())
 }
@@ -241,7 +241,16 @@ mod tests {
         let link = dir.path().join("link");
         std::os::unix::fs::symlink(&path, &link).unwrap();
         assert!(read_token(&link).is_err());
-        for invalid in ["short", &format!("{token}\n{token}"), &"a".repeat(513)] {
+        for valid in ["a".repeat(6), "a".repeat(512)] {
+            fs::write(&path, format!("{valid}\n")).unwrap();
+            assert_eq!(read_token(&path).unwrap(), valid);
+        }
+        for invalid in [
+            "short\n",
+            "abc def",
+            &format!("{token}\n{token}"),
+            &"a".repeat(513),
+        ] {
             fs::write(&path, invalid).unwrap();
             assert!(read_token(&path).is_err());
         }

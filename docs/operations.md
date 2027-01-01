@@ -76,12 +76,15 @@ and rechecking. Choose different random tokens for the operator and each
 agent. The browser needs only the dashboard token. There is no per-user
 authorization or durable audit trail.
 
-A token file contains one 32–512 character bearer token, optionally ending
-in a newline. Generate 32 random bytes encoded as hex. Tokens and TLS keys
-must be regular files with mode `0400`, `0440`, `0600` or `0640`. The final
-path component must not be a symlink. Grant group read access only to a
-trusted service group. Protect agent tokens and trust bundles on the
-dashboard host too.
+A token file contains one bearer token of 6–512 characters, optionally
+ending in a newline. Use ASCII letters, digits or `-._~+/=`. Reserve short
+tokens for private testing. For shared or networked deployments, generate
+32 random bytes encoded as hex.
+
+Store tokens and TLS keys in regular files with mode `0400`, `0440`, `0600`
+or `0640`. The final path component must not be a symlink. Grant group read
+access only to a trusted service group. Protect agent tokens and trust
+bundles on the dashboard host too.
 
 For [the local example](../examples/local.toml), copy the configuration into
 a private directory. Replace `allow_anonymous = true` with

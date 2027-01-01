@@ -189,7 +189,7 @@ fn validate_honors_agent_policy_and_relative_credentials() {
 fn anonymous_and_browser_access_require_explicit_dashboard_policy() {
     let dir = tempdir().unwrap();
     let file = dir.path().join("token");
-    fs::write(&file, "b".repeat(48)).unwrap();
+    fs::write(&file, "b".repeat(6)).unwrap();
     fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
     let anon = "[server]\nallow_anonymous=true\n";
     let bearer = "[server]\ntoken_file='token'\n";
