@@ -1,0 +1,53 @@
+[package]
+name = "service-monitor"
+version = "0.1.0"
+edition = "2024"
+description = "A small host and service monitor with a CLI, web dashboard and optional remote agents"
+license = "MIT"
+repository = "https://github.com/kcosr/service-monitor"
+readme = "README.md"
+publish = false
+default-run = "svcmon"
+
+[[bin]]
+name = "svcmon"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+axum-server = { version = "0.8", default-features = false, features = ["tls-rustls-no-provider"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+clap = { version = "4.6", features = ["derive", "env"] }
+futures-util = "0.3"
+humantime = "2"
+humantime-serde = "1"
+hyper-util = { version = "0.1", features = ["tokio"] }
+libc = "0.2"
+nix = { version = "0.31", features = ["fs", "signal", "process", "time"] }
+rand = "0.9"
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "http2", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
+rustls-native-certs = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2.6"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "io-util", "time", "signal", "sync"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tokio-util = "0.7"
+toml = "1.1"
+tower-http = { version = "0.6", features = ["compression-gzip"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi"] }
+url = "2"
+x509-cert = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Service Monitor</string>
+    <string name="setup_help">Connect to a dashboard. To change these settings later, long-press the app icon and choose Edit connection.</string>
+    <string name="edit_connection">Edit connection</string>
+    <string name="edit_connection_short">Connection</string>
+    <string name="server_url">Server URL</string>
+    <string name="server_hint" translatable="false">https://monitor.example.com</string>
+    <string name="proxy_address">SOCKS5 proxy (optional)</string>
+    <string name="proxy_hint" translatable="false">127.0.0.1:1080</string>
+    <string name="proxy_help">Enter a host and port, or leave blank to use Android’s network settings. The proxy must allow access without a password.</string>
+    <string name="connect">Connect</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="invalid_server">Use an HTTPS address without a path or credentials. HTTP is allowed only for loopback.</string>
+    <string name="invalid_proxy">Enter a SOCKS5 host and optional port, such as proxy.example.com:1080.</string>
+    <string name="proxy_unavailable">Update Android System WebView for SOCKS5 support or edit the connection.</string>
+    <string name="proxy_apply_failed">Android System WebView couldn’t apply the proxy settings.</string>
+    <string name="connection_failed">Couldn’t reach the server. Check the address and network settings.</string>
+    <string name="server_response_failed">The dashboard returned an HTTP error.</string>
+    <string name="proxy_connection_failed">Couldn’t reach the dashboard through SOCKS5. Check the proxy, tunnel and server address.</string>
+    <string name="certificate_error">Couldn’t verify the server’s HTTPS certificate.</string>
+    <string name="navigation_blocked">This address is outside the configured dashboard.</string>
+    <string name="webview_failed">The dashboard closed unexpectedly.</string>
+</resources>

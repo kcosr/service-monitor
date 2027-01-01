@@ -1,0 +1,25 @@
+# Install examples/check-postgres and configure the service file first.
+# Run once with svcmon -c examples/postgresql.toml check --local app-db.
+# For config validate or serve, add [server] as described in docs/operations.md.
+[host]
+id = "database"
+
+# Only on the database host. Set the actual local unit name.
+[[checks]]
+id = "postgresql"
+name = "PostgreSQL service"
+group = "Database"
+type = "systemd"
+unit = "postgresql.service"
+
+[[checks]]
+id = "app-db"
+name = "Application database"
+group = "Database"
+type = "command"
+program = "/usr/local/libexec/check-postgres"
+args = ["/etc/service-monitor/pg_service.conf", "app", "app_prod"]
+show_output = true
+target = "postgresql"
+interval = "1m"
+timeout = "6s"

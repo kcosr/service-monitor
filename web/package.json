@@ -1,0 +1,30 @@
+{
+  "name": "service-monitor-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "npm run check && vite build",
+    "check": "tsc --noEmit",
+    "lint": "oxlint --react-plugin --jsx-a11y-plugin --deny-warnings src screenshots.ts",
+    "test": "tsx --test src/*.test.tsx",
+    "screenshots": "npm run build && tsx screenshots.ts",
+    "test:browser": "node browser.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "1.100.0",
+    "playwright-core": "1.66.1",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}

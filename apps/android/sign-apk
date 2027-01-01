@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Sign the Gradle release with an existing private PKCS#12 key.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+: "${ANDROID_HOME:?Set ANDROID_HOME to the Android SDK directory}"
+tools="$ANDROID_HOME/build-tools/36.0.0"
+key_dir="${SVCMON_KEY_DIR:-$HOME/.local/share/service-monitor/android}"
+out=../../target/android
+mkdir -p "$out"
+work=$(mktemp -d "$out/.sign.XXXXXXXX")
+trap 'rm -r -- "$work"' EXIT
+"$tools/zipalign" -P 16 -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
+"$tools/apksigner" sign --ks "$key_dir/signing.p12" --ks-key-alias service-monitor \
+    --ks-pass "file:$key_dir/signing.pass" --v4-signing-enabled false \
+    --out "$work/service-monitor.apk" "$work/aligned.apk"
+"$tools/zipalign" -c -P 16 4 "$work/service-monitor.apk"
+"$tools/apksigner" verify --verbose --print-certs "$work/service-monitor.apk"
+(cd "$work"; sha256sum service-monitor.apk >service-monitor.apk.sha256)
+mv "$work/service-monitor.apk" "$work/service-monitor.apk.sha256" "$out/"
+(cd "$out"; sha256sum --check service-monitor.apk.sha256)

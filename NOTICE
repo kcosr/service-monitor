@@ -1,0 +1,18 @@
+Service Monitor
+Copyright (c) 2026 Kevin
+
+The project license is in LICENSE. The following components retain their own
+notices.
+
+* The Android connection editor, proxy support, build setup and loopback tests
+  adapt code from Agent Access Broker (https://github.com/kcosr/agent-access-broker).
+  Its MIT license is in apps/android/app/src/main/assets/agent-access-broker-LICENSE.txt
+  and is included in the APK.
+* The Gradle wrapper JAR and launcher scripts in apps/android are distributed
+  under Apache-2.0. See apps/android/gradle/wrapper/LICENSE and NOTICE.
+* The dashboard embeds React, React DOM and Scheduler. Their shared MIT
+  license is in web/LICENSE-react.txt. Include it when distributing svcmon.
+
+Cargo.lock and web/package-lock.json identify the locked Rust and JavaScript
+dependencies. The Android build declares its dependencies in the Gradle files.
+When redistributing binaries, include notices for the dependencies in that build.

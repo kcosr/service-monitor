@@ -1,0 +1,22 @@
+[host]
+id = "edge"
+label = "Edge host"
+filesystems = ["/"]
+
+[server]
+listen = "127.0.0.1:9138"
+token_file = "edge.token"
+
+[[checks]]
+id = "storage"
+name = "Root filesystem"
+type = "disk"
+path = "/"
+group = "Storage"
+
+[[checks]]
+id = "journald"
+name = "System journal"
+type = "systemd"
+unit = "systemd-journald.service"
+group = "Logging"

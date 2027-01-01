@@ -1,0 +1,28 @@
+[host]
+id = "central"
+label = "Dashboard host"
+filesystems = ["/"]
+
+[server]
+listen = "127.0.0.1:9137"
+token_file = "dashboard.token"
+
+[[agents]]
+id = "edge"
+url = "http://127.0.0.1:9138"
+token_file = "edge.token"
+timeout = "3s"
+
+[[checks]]
+id = "storage"
+name = "Root filesystem"
+type = "disk"
+path = "/"
+group = "Storage"
+
+[[checks]]
+id = "journal-socket"
+name = "Journal socket"
+type = "unix"
+path = "/run/systemd/journal/socket"
+group = "Logging"

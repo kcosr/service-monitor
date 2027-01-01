@@ -1,0 +1,31 @@
+[Unit]
+Description=Service Monitor (%i)
+After=network.target
+
+[Service]
+Type=simple
+# Replace svcmon with a suitable existing unprivileged account.
+User=svcmon
+ExecStart=/usr/local/bin/svcmon --config /etc/service-monitor/%i.toml %i
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=10s
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

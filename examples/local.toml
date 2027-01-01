@@ -1,0 +1,36 @@
+# A small first run on a Linux host with systemd. No agents or external network calls.
+[server]
+listen = "127.0.0.1:9137"
+# On a shared host replace allow_anonymous with token_file. See docs/operations.md.
+allow_anonymous = true
+# token_file = "local.token"
+
+[host]
+id = "local"
+label = "Local host"
+filesystems = ["/"]
+
+[scheduler]
+default_interval = "30s"
+startup_jitter = "6s"
+
+[[checks]]
+id = "root-space"
+name = "Root filesystem"
+group = "Storage"
+type = "disk"
+path = "/"
+
+[[checks]]
+id = "journal"
+name = "System journal"
+group = "Logging"
+type = "systemd"
+unit = "systemd-journald.service"
+
+[[checks]]
+id = "journal-socket"
+name = "Journal socket"
+group = "Logging"
+type = "unix"
+path = "/run/systemd/journal/socket"

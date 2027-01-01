@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="edit_connection"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/edit_connection_short"
+        android:shortcutLongLabel="@string/edit_connection">
+        <intent
+            android:action="dev.servicemonitor.android.ACTION_EDIT_CONNECTION"
+            android:targetPackage="dev.servicemonitor.android"
+            android:targetClass="dev.servicemonitor.android.EditConnectionShortcutActivity" />
+    </shortcut>
+</shortcuts>

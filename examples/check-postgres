@@ -1,0 +1,21 @@
+#!/bin/sh
+# Arguments are a libpq service file, a service name and the expected database name.
+# Keep connection credentials in files owned by the monitoring account.
+set -eu
+
+if [ "$#" -ne 3 ] || [ ! -r "$1" ] || [ ! -x /usr/bin/psql ]; then
+    echo "PostgreSQL client or service configuration unavailable"
+    exit 3
+fi
+
+export PGSERVICEFILE="$1" PGSERVICE="$2" PGCONNECT_TIMEOUT=3
+export PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=2000"
+if ! db=$(/usr/bin/psql -X -w -qAt -v ON_ERROR_STOP=1 -c 'SELECT current_database()' 2>/dev/null); then
+    echo "PostgreSQL connection or query failed"
+    exit 2
+fi
+if [ "$db" != "$3" ]; then
+    echo "Connected to an unexpected database"
+    exit 2
+fi
+echo "Read-only query succeeded on the expected database"
